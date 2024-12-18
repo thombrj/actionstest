@@ -1,0 +1,31 @@
+
+name: Branch scan test
+
+on:
+  push:
+    
+env:
+  BASE_BRANCH_NAME: ${{ github.base_ref }}
+  HEAD_BRANCH_NAME: ${{ github.head_ref }}
+  
+jobs:
+  fossa:
+    name: fossa cli
+    runs-on: ubuntu-latest
+    if: (github.actor != 'dependabot[bot]') && (github.event != 'merge_group')
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: head-branch
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE_BRANCH_NAME }}
+          path: base-branch
+
+      - run: tree .
+
+      - run: tree head-branch
+
+      - run: tree base-branch
