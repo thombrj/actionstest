@@ -2,7 +2,7 @@
 name: Branch scan test
 
 on:
-  push:
+  pull_request:
     
 env:
   BASE_BRANCH_NAME: ${{ github.base_ref }}
