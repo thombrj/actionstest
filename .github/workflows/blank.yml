@@ -1,31 +1,28 @@
-
-name: Branch scan test
+name: Sequential Deployment with Individual Approvals
 
 on:
-  pull_request:
-    
-env:
-  BASE_BRANCH_NAME: ${{ github.base_ref }}
-  HEAD_BRANCH_NAME: ${{ github.head_ref }}
-  
+  workflow_dispatch:
+
 jobs:
-  fossa:
-    name: fossa cli
+  deploy-database:
     runs-on: ubuntu-latest
-    if: (github.actor != 'dependabot[bot]') && (github.event != 'merge_group')
-
+    environment: dev
     steps:
-      - uses: actions/checkout@v4
-        with:
-          path: head-branch
+      - name: Run DB migrations
+        run: echo "Deploying database..."
 
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ env.BASE_BRANCH_NAME }}
-          path: base-branch
+  deploy-backend:
+    needs: deploy-database
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Deploy API
+        run: echo "Deploying backend..."
 
-      - run: tree .
-
-      - run: tree head-branch
-
-      - run: tree base-branch
+  deploy-frontend:
+    needs: deploy-backend
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - name: Deploy Web App
+        run: echo "Deploying frontend..."
